@@ -5,7 +5,7 @@
 #define MyAppNameChinese "扫码速达"
 #define MyAppCodeName "BarcodeLaunch"
 ; TODO: find a way to integrate with GitVersion
-#define MyAppVersion "0.0.0"
+#define MyAppVersion "0.1.0"
 #define MyAppPublisher "SadPencil"
 #define MyAppURL "https://github.com/SadPencil/BarcodeLaunchGUI"
 #define MyAppExeName "BarcodeLaunch.Desktop.exe"
