@@ -1,7 +1,7 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+﻿namespace SerialAction.Models;
 
-namespace SerialAction.Models;
+public class UrlMessage {
+    public required string Url { get; init; }
 
-public class UrlMessage : ValueChangedMessage<string> {
-    public UrlMessage(string url) : base(url) { }
+    public UrlMessage() { }
 }

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using SerialAction.Models;
 using SerialAction.Services;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO.Ports;
 
 namespace SerialAction.ViewModels;
@@ -58,6 +59,11 @@ public partial class MainViewModel : ViewModelBase {
         this._refreshPorts();
     }
 
+    ~MainViewModel() {
+        this._serialPortService.DataReceived -= this.OnDataReceived;
+        this._serialPortService.Close();
+    }
+
     private void _refreshPorts() {
         if (this.IsConnected) {
             throw new InvalidOperationException("Cannot refresh ports while connected.");
@@ -82,23 +88,27 @@ public partial class MainViewModel : ViewModelBase {
 
     [RelayCommand(CanExecute = nameof(CanRefreshPorts))]
 
-    private void RefreshPorts() => this._refreshPorts();
+    private void RefreshPorts() => this.GeneralTryCatchGUI(this._refreshPorts);
 
     private bool CanRefreshPorts() => !this.IsConnected;
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
-    private void Connect() {
+    private void Connect() => this.GeneralTryCatchGUI(() => {
+        if (this.SelectedPort is null) {
+            throw new InvalidOperationException("No port selected.");
+        }
+
         this._serialPortService.Open(this.SelectedPort, this.BaudRate, this.Parity, this.DataBits, this.StopBits, this.Handshake);
         this.IsConnected = true;
-    }
+    });
 
     private bool CanConnect() => !this.IsConnected && !string.IsNullOrEmpty(this.SelectedPort);
 
     [RelayCommand(CanExecute = nameof(CanDisconnect))]
-    private void Disconnect() {
+    private void Disconnect() => this.GeneralTryCatchGUI(() => {
         this._serialPortService.Close();
         this.IsConnected = false;
-    }
+    });
 
     private bool CanDisconnect() => this.IsConnected;
 
@@ -118,11 +128,20 @@ public partial class MainViewModel : ViewModelBase {
         RefreshPortsCommand.NotifyCanExecuteChanged();
     }
 
-    private void OnDataReceived(object sender, string data) {
+    private void OnDataReceived(object? sender, string data) => this.GeneralTryCatchGUI(() => {
         if (!string.IsNullOrEmpty(data)) {
             string url = string.Format(this.UrlPattern, data);
-            _ = this._messenger.Send(new UrlMessage(url));
+            _ = this._messenger.Send(new UrlMessage() { Url = url });
+        }
+    });
+
+    private void GeneralTryCatchGUI(Action action) {
+        try {
+            action();
+        }
+        catch (Exception ex) {
+            Debugger.Break();
+            _ = this._messenger.Send(new ErrorMessage() { Exception = ex });
         }
     }
-
 }
