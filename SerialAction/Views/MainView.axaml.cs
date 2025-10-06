@@ -16,21 +16,26 @@ public partial class MainView : UserControl {
         this.DataContext = viewModel;
 
         // Register message handler for opening URLs
-        WeakReferenceMessenger.Default.Register<UrlMessage>(this, async (recipient, message) => {
-            try {
-                _ = Process.Start(new ProcessStartInfo(message.Url) { UseShellExecute = true });
-
-            }
-            catch (Exception ex) {
-                await Dispatcher.UIThread.Invoke(async () => {
-                    _ = await MessageBoxManager.GetMessageBoxStandard("Fatal Error", $"An unhandled exception occurred:\n\n{ex}").ShowAsPopupAsync(this);
-                });
-            }
-        });
+        WeakReferenceMessenger.Default.Register<UrlMessage>(this, async (recipient, message) => await this.GeneralTryCatchGUI(() => {
+            _ = Process.Start(new ProcessStartInfo(message.Url) { UseShellExecute = true });
+            return Task.CompletedTask;
+        }));
 
         // Register exception handler
         WeakReferenceMessenger.Default.Register<ErrorMessage>(this, async (recipient, ex) => await Dispatcher.UIThread.Invoke(async () => {
             _ = await MessageBoxManager.GetMessageBoxStandard("Error", $"An exception occurred:\n\n{ex.Exception}").ShowAsPopupAsync(this);
         }));
+    }
+
+    private async Task GeneralTryCatchGUI(Func<Task> action) {
+        try {
+            await action();
+        }
+        catch (Exception ex) {
+            Debugger.Break();
+            await Dispatcher.UIThread.Invoke(async () => {
+                _ = await MessageBoxManager.GetMessageBoxStandard("Fatal Error", $"An unhandled exception occurred:\n\n{ex}").ShowAsPopupAsync(this);
+            });
+        }
     }
 }

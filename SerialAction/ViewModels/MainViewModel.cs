@@ -144,4 +144,14 @@ public partial class MainViewModel : ViewModelBase {
             _ = this._messenger.Send(new ErrorMessage() { Exception = ex });
         }
     }
+
+    private async Task GeneralTryCatchGUI(Func<Task> action) {
+        try {
+            await action();
+        }
+        catch (Exception ex) {
+            Debugger.Break();
+            _ = this._messenger.Send(new ErrorMessage() { Exception = ex });
+        }
+    }
 }
