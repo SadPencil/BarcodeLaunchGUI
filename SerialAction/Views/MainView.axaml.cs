@@ -36,7 +36,7 @@ public partial class MainView : UserControl {
         }));
 
         // Register exception handler
-        WeakReferenceMessenger.Default.Register<ErrorMessage>(this, async (recipient, ex) => await Dispatcher.UIThread.Invoke(async () => {
+        WeakReferenceMessenger.Default.Register<ErrorMessage>(this, async (recipient, ex) => await Dispatcher.UIThread.InvokeAsync(async () => {
             this.AddLog($"Error: {ex.Exception.Message}");
             _ = await MessageBoxManager.GetMessageBoxStandard("Error", $"An exception occurred:\n\n{ex.Exception}").ShowAsPopupAsync(this);
         }));
@@ -49,9 +49,7 @@ public partial class MainView : UserControl {
             this.AddLog($"Disconnected from {message.PortName}."));
     }
 
-    public void AddLog(string message) => Dispatcher.UIThread.Post(() => {
-        this._logMessages.Add($"[{DateTime.Now:HH:mm:ss}] {message}");
-    });
+    public void AddLog(string message) => Dispatcher.UIThread.Post(() => this._logMessages.Add($"[{DateTime.Now:HH:mm:ss}] {message}"));
 
     private async Task GeneralTryCatchGUI(Func<Task> action) {
         try {
@@ -59,7 +57,7 @@ public partial class MainView : UserControl {
         }
         catch (Exception ex) {
             Debugger.Break();
-            await Dispatcher.UIThread.Invoke(async () => {
+            await Dispatcher.UIThread.InvokeAsync(async () => {
                 this.AddLog($"Error: {ex.Message}");
                 _ = await MessageBoxManager.GetMessageBoxStandard("Error", $"An exception occurred:\n\n{ex}").ShowAsPopupAsync(this);
             });
