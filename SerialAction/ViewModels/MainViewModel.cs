@@ -100,7 +100,13 @@ public partial class MainViewModel : ViewModelBase {
 
     [RelayCommand(CanExecute = nameof(CanRefreshPorts))]
 
-    private void RefreshPorts() => this.GeneralTryCatchGUI(this._refreshPorts);
+    private void RefreshPorts() => this.GeneralTryCatchGUI(() => {
+        this._refreshPorts();
+        _ = WeakReferenceMessenger.Default.Send(new PortsRefreshedMessage {
+            Ports = this.AvailablePorts.ToList(),
+            SelectedPort = this.SelectedPort
+        });
+    });
 
     private bool CanRefreshPorts() => !this.IsConnected;
 

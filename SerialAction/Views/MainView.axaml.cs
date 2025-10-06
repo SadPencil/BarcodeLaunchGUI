@@ -47,6 +47,9 @@ public partial class MainView : UserControl {
 
         WeakReferenceMessenger.Default.Register<SerialDisconnectedMessage>(this, (recipient, message) =>
             this.AddLog($"Disconnected from {message.PortName}."));
+
+        // Register handler for refreshed ports
+        WeakReferenceMessenger.Default.Register<PortsRefreshedMessage>(this, (recipient, message) => this.AddLog($"Ports refreshed. Available: {string.Join(", ", message.Ports)}. Selected: {message.SelectedPort ?? "None"}"));
     }
 
     public void AddLog(string message) => Dispatcher.UIThread.Post(() => this._logMessages.Add($"[{DateTime.Now:HH:mm:ss}] {message}"));
