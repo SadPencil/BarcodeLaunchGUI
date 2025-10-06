@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ports="clr-namespace:System.IO.Ports;assembly=System.IO.Ports"
+             xmlns:vm="clr-namespace:SerialAction.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SerialAction.Views.MainView"
+             x:DataType="vm:MainViewModel">
+  <Design.DataContext>
+    <!-- This only sets the DataContext for the previewer in an IDE,
+         to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+    <vm:MainViewModel />
+  </Design.DataContext>
+
+	<StackPanel Margin="20" Spacing="10">
+		<TextBlock Text="This application connects to a serial port and sends data to a specified URL pattern." TextWrapping="Wrap" />
+
+		<TextBlock Text="URL Pattern:" />
+		<TextBox Text="{Binding UrlPattern}" IsEnabled="{Binding !IsConnected}" />
+
+		<TextBlock Text="COM Port:" />
+		<ComboBox ItemsSource="{Binding AvailablePorts}" SelectedItem="{Binding SelectedPort}" IsEnabled="{Binding !IsConnected}" />
+
+		<Expander Header="Serial Port Settings" IsExpanded="False">
+			<Border BorderBrush="Gray" BorderThickness="1" Padding="10">
+				<Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+					<TextBlock Grid.Row="0" Grid.Column="0" Text="Baud Rate:" Margin="0,0,10,0" />
+					<NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding BaudRate}" Minimum="300" Maximum="921600" Increment="100" IsEnabled="{Binding !IsConnected}" />
+
+					<TextBlock Grid.Row="1" Grid.Column="0" Text="Data Bits:" Margin="0,0,10,0" />
+					<NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding DataBits}" Minimum="5" Maximum="8" Increment="1" IsEnabled="{Binding !IsConnected}" />
+
+					<TextBlock Grid.Row="2" Grid.Column="0" Text="Parity:" Margin="0,0,10,0" />
+					<ComboBox Grid.Row="2" Grid.Column="1" SelectedItem="{Binding Parity}" IsEnabled="{Binding !IsConnected}">
+						<ComboBox.Items>
+							<ports:Parity>None</ports:Parity>
+							<ports:Parity>Odd</ports:Parity>
+							<ports:Parity>Even</ports:Parity>
+							<ports:Parity>Mark</ports:Parity>
+							<ports:Parity>Space</ports:Parity>
+						</ComboBox.Items>
+					</ComboBox>
+
+					<TextBlock Grid.Row="3" Grid.Column="0" Text="Stop Bits:" Margin="0,0,10,0" />
+					<ComboBox Grid.Row="3" Grid.Column="1" SelectedItem="{Binding StopBits}" IsEnabled="{Binding !IsConnected}">
+						<ComboBox.Items>
+							<ports:StopBits>None</ports:StopBits>
+							<ports:StopBits>One</ports:StopBits>
+							<ports:StopBits>Two</ports:StopBits>
+							<ports:StopBits>OnePointFive</ports:StopBits>
+						</ComboBox.Items>
+					</ComboBox>
+
+					<TextBlock Grid.Row="4" Grid.Column="0" Text="Handshake:" Margin="0,0,10,0" />
+					<ComboBox Grid.Row="4" Grid.Column="1" SelectedItem="{Binding Handshake}" IsEnabled="{Binding !IsConnected}">
+						<ComboBox.Items>
+							<ports:Handshake>None</ports:Handshake>
+							<ports:Handshake>XOnXOff</ports:Handshake>
+							<ports:Handshake>RequestToSend</ports:Handshake>
+							<ports:Handshake>RequestToSendXOnXOff</ports:Handshake>
+						</ComboBox.Items>
+					</ComboBox>
+				</Grid>
+			</Border>
+		</Expander>
+
+		<StackPanel Orientation="Horizontal" Spacing="10">
+			<Button Content="Connect" Command="{Binding ConnectCommand}" />
+			<Button Content="Disconnect" Command="{Binding DisconnectCommand}" />
+		</StackPanel>
+	</StackPanel>
+</UserControl>
