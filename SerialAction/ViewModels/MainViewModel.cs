@@ -115,6 +115,7 @@ public partial class MainViewModel : ViewModelBase {
     partial void OnSelectedPortChanged(string? value) {
         // A workaround to refresh the command states. 
         // Ideally, I think the MVVM toolkit should handle this automatically.
+        // Maybe I need to consider switching to ReactiveUI since I have to write this kind of boilerplate code anyway.
         ConnectCommand.NotifyCanExecuteChanged();
         DisconnectCommand.NotifyCanExecuteChanged();
         RefreshPortsCommand.NotifyCanExecuteChanged();
@@ -123,6 +124,7 @@ public partial class MainViewModel : ViewModelBase {
     partial void OnIsConnectedChanged(bool value) {
         // A workaround to refresh the command states. 
         // Ideally, I think the MVVM toolkit should handle this automatically.
+        // Maybe I need to consider switching to ReactiveUI since I have to write this kind of boilerplate code anyway.
         ConnectCommand.NotifyCanExecuteChanged();
         DisconnectCommand.NotifyCanExecuteChanged();
         RefreshPortsCommand.NotifyCanExecuteChanged();
