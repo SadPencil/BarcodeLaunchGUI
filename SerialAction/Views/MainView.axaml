@@ -68,6 +68,7 @@
 		<StackPanel Orientation="Horizontal" Spacing="10">
 			<Button Content="Connect" Command="{Binding ConnectCommand}" />
 			<Button Content="Disconnect" Command="{Binding DisconnectCommand}" />
+			<Button Content="Refresh Ports" Command="{Binding RefreshPortsCommand}" IsEnabled="{Binding !IsConnected}" />
 		</StackPanel>
 	</StackPanel>
 </UserControl>

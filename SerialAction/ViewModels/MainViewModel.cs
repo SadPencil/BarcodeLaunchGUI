@@ -18,7 +18,7 @@ public partial class MainViewModel : ViewModelBase {
     public ObservableCollection<string> AvailablePorts { get; } = [];
 
     [ObservableProperty]
-    private string _selectedPort;
+    private string? _selectedPort;
 
     [ObservableProperty]
     private int _baudRate;
@@ -53,17 +53,38 @@ public partial class MainViewModel : ViewModelBase {
         this.StopBits = settings.StopBits;
         this.Handshake = settings.Handshake;
 
-        // TODO: Refresh port list periodically or on demand
-        foreach (string? port in this._serialPortService.GetPortNames()) {
+        this._serialPortService.DataReceived += this.OnDataReceived;
+
+        this._refreshPorts();
+    }
+
+    private void _refreshPorts() {
+        if (this.IsConnected) {
+            throw new InvalidOperationException("Cannot refresh ports while connected.");
+        }
+
+        string? selectedPort = this.SelectedPort;
+
+        List<string> availablePorts = this._serialPortService.GetPortNames().ToList();
+
+        this.AvailablePorts.Clear();
+        foreach (string? port in availablePorts) {
             this.AvailablePorts.Add(port);
         }
 
-        if (this.AvailablePorts.Count > 0) {
-            this.SelectedPort = this.AvailablePorts[0];
+        if (selectedPort is not null && availablePorts.Contains(selectedPort)) {
+            this.SelectedPort = selectedPort;
         }
-
-        this._serialPortService.DataReceived += this.OnDataReceived;
+        else {
+            this.SelectedPort = this.AvailablePorts.FirstOrDefault();
+        }
     }
+
+    [RelayCommand(CanExecute = nameof(CanRefreshPorts))]
+
+    private void RefreshPorts() => this._refreshPorts();
+
+    private bool CanRefreshPorts() => !this.IsConnected;
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private void Connect() {
@@ -86,6 +107,7 @@ public partial class MainViewModel : ViewModelBase {
         // Ideally, I think the MVVM toolkit should handle this automatically.
         ConnectCommand.NotifyCanExecuteChanged();
         DisconnectCommand.NotifyCanExecuteChanged();
+        RefreshPortsCommand.NotifyCanExecuteChanged();
     }
 
     private void OnDataReceived(object sender, string data) {
