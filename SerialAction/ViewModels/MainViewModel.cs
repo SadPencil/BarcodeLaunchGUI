@@ -78,7 +78,8 @@ public partial class MainViewModel : ViewModelBase {
 
     private void _refreshPorts() {
         if (this.IsConnected) {
-            throw new InvalidOperationException("Cannot refresh ports while connected.");
+            // Cs_Txt_CannotRefreshPortsWhileConnected: Cannot refresh ports while connected.
+            throw new InvalidOperationException(LocalizationResources.TextResources.Cs_Txt_CannotRefreshPortsWhileConnected);
         }
 
         string? selectedPort = this.SelectedPort;
@@ -113,7 +114,8 @@ public partial class MainViewModel : ViewModelBase {
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private void Connect() => this.GeneralTryCatchGUI(() => {
         if (this.SelectedPort is null) {
-            throw new InvalidOperationException("No port selected.");
+            // Cs_Txt_NoPortSelected: No port selected.
+            throw new InvalidOperationException(LocalizationResources.TextResources.Cs_Txt_NoPortSelected);
         }
 
         this._serialPortService.Open(this.SelectedPort, this.BaudRate, this.Parity, this.DataBits, this.StopBits, this.Handshake, this.SerialLineBreak);

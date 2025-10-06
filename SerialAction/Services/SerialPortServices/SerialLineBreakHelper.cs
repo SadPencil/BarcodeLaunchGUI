@@ -4,6 +4,7 @@ public static class SerialLineBreakHelper {
         SerialLineBreak.LF => "\n",
         SerialLineBreak.CR => "\r",
         SerialLineBreak.CRLF => "\r\n",
-        _ => throw new InvalidDataException("Invalid line break option."),
+        // Cs_Txt_InvalidLineBreakOption: Invalid line break option.
+        _ => throw new InvalidDataException(LocalizationResources.TextResources.Cs_Txt_InvalidLineBreakOption),
     };
 }

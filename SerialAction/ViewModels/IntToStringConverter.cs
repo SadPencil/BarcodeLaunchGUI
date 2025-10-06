@@ -9,8 +9,7 @@ public class IntToStringConverter : IValueConverter {
         if (value is int i) {
             return i.ToString();
         }
-
-        return null; // Do not show anything if not set
+        return null;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) {
@@ -18,7 +17,8 @@ public class IntToStringConverter : IValueConverter {
             return int.Parse(s);
         }
         else {
-            throw new InvalidCastException("The value must be a string");
+            // Cs_Txt_ValueMustBeString: The value must be a string.
+            throw new InvalidCastException(LocalizationResources.TextResources.Cs_Txt_ValueMustBeString);
         }
     }
 }
