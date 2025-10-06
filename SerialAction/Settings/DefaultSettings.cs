@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using SerialAction.Services.SerialPortServices;
 using System.IO.Ports;
 
 namespace SerialAction.Settings;
@@ -10,6 +11,7 @@ public class DefaultSettings {
     public int DataBits { get; }
     public StopBits StopBits { get; }
     public Handshake Handshake { get; }
+    public SerialLineBreak LineBreak { get; }
 
     public DefaultSettings() {
         IConfigurationRoot config = new ConfigurationBuilder()
@@ -25,5 +27,6 @@ public class DefaultSettings {
         this.DataBits = int.TryParse(serialSection["DataBits"], out int dataBits) ? dataBits : 8;
         this.StopBits = Enum.TryParse(serialSection["StopBits"], out StopBits stopBits) ? stopBits : StopBits.One;
         this.Handshake = Enum.TryParse(serialSection["Handshake"], out Handshake handshake) ? handshake : Handshake.None;
+        this.LineBreak = Enum.TryParse(serialSection["LineBreak"], out SerialLineBreak lineBreak) ? lineBreak : SerialLineBreak.LF;
     }
 }

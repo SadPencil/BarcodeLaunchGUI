@@ -5,6 +5,7 @@
     xmlns:ports="clr-namespace:System.IO.Ports;assembly=System.IO.Ports"
     xmlns:vm="clr-namespace:SerialAction.ViewModels"
     xmlns:conv="clr-namespace:SerialAction.ViewModels"
+    xmlns:serialservices="clr-namespace:SerialAction.Services.SerialPortServices"
     mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
     x:Class="SerialAction.Views.MainView"
     x:DataType="vm:MainViewModel">
@@ -41,7 +42,21 @@
 
         <Expander Grid.Row="5" Header="Serial Port Settings" IsExpanded="False" Margin="0,10,0,0">
             <Border BorderBrush="Gray" BorderThickness="1" Padding="10">
-                <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Baud Rate:" Margin="0,0,10,0" />
                     <ComboBox Grid.Row="0" Grid.Column="1"
                         ItemsSource="{Binding BaudRatePresets}"
@@ -84,6 +99,17 @@
                             <ports:Handshake>XOnXOff</ports:Handshake>
                             <ports:Handshake>RequestToSend</ports:Handshake>
                             <ports:Handshake>RequestToSendXOnXOff</ports:Handshake>
+                        </ComboBox.Items>
+                    </ComboBox>
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Line Break:" Margin="0,0,10,0" />
+                    <ComboBox Grid.Row="5" Grid.Column="1"
+                        SelectedItem="{Binding SerialLineBreak, Mode=TwoWay}"
+                        IsEnabled="{Binding !IsConnected}">
+                        <ComboBox.Items>
+                            <x:Static Member="serialservices:SerialLineBreak.LF" />
+                            <x:Static Member="serialservices:SerialLineBreak.CR" />
+                            <x:Static Member="serialservices:SerialLineBreak.CRLF" />
                         </ComboBox.Items>
                     </ComboBox>
                 </Grid>

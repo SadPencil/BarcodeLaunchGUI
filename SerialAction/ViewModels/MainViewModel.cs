@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using SerialAction.Models;
-using SerialAction.Services;
+using SerialAction.Services.SerialPortServices;
 using SerialAction.Settings;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -37,6 +37,9 @@ public partial class MainViewModel : ViewModelBase {
     private Handshake _handshake;
 
     [ObservableProperty]
+    private SerialLineBreak _serialLineBreak;
+
+    [ObservableProperty]
     private bool _isConnected;
 
     public ObservableCollection<int> BaudRatePresets { get; } = [110, 300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 38400, 56000, 57600, 115200, 128000, 230400, 256000, 460800, 921600];
@@ -54,14 +57,22 @@ public partial class MainViewModel : ViewModelBase {
         this.DataBits = settings.DataBits;
         this.StopBits = settings.StopBits;
         this.Handshake = settings.Handshake;
+        this.SerialLineBreak = settings.LineBreak;
 
-        this._serialPortService.DataReceived += this.OnDataReceived;
+        this._serialPortService.DataReceived += this.OnSerialDataReceived;
+        this._serialPortService.ErrorOccurred += this.OnSerialErrorOccurred;
 
         this._refreshPorts();
     }
 
+    private void OnSerialErrorOccurred(object? sender, Exception e) => this.GeneralTryCatchGUI(() => {
+        Debugger.Break();
+        _ = WeakReferenceMessenger.Default.Send(new ErrorMessage() { Exception = e });
+    });
+
     ~MainViewModel() {
-        this._serialPortService.DataReceived -= this.OnDataReceived;
+        this._serialPortService.DataReceived -= this.OnSerialDataReceived;
+        this._serialPortService.ErrorOccurred -= this.OnSerialErrorOccurred;
         this._serialPortService.Close();
     }
 
@@ -99,7 +110,7 @@ public partial class MainViewModel : ViewModelBase {
             throw new InvalidOperationException("No port selected.");
         }
 
-        this._serialPortService.Open(this.SelectedPort, this.BaudRate, this.Parity, this.DataBits, this.StopBits, this.Handshake);
+        this._serialPortService.Open(this.SelectedPort, this.BaudRate, this.Parity, this.DataBits, this.StopBits, this.Handshake, this.SerialLineBreak);
         this.IsConnected = true;
 
         _ = WeakReferenceMessenger.Default.Send(new SerialConnectedMessage() { PortName = this.SelectedPort, BaudRate = this.BaudRate });
@@ -134,7 +145,7 @@ public partial class MainViewModel : ViewModelBase {
         RefreshPortsCommand.NotifyCanExecuteChanged();
     }
 
-    private void OnDataReceived(object? sender, string data) => this.GeneralTryCatchGUI(() => {
+    private void OnSerialDataReceived(object? sender, string data) => this.GeneralTryCatchGUI(() => {
         if (!string.IsNullOrEmpty(data)) {
             string url = string.Format(this.UrlPattern, data);
             _ = WeakReferenceMessenger.Default.Send(new UrlMessage() { Url = url });
