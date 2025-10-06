@@ -4,14 +4,19 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ports="clr-namespace:System.IO.Ports;assembly=System.IO.Ports"
              xmlns:vm="clr-namespace:SerialAction.ViewModels"
+             xmlns:conv="clr-namespace:SerialAction.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SerialAction.Views.MainView"
              x:DataType="vm:MainViewModel">
-  <Design.DataContext>
-    <!-- This only sets the DataContext for the previewer in an IDE,
-         to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-    <vm:MainViewModel />
-  </Design.DataContext>
+	<Design.DataContext>
+		<!-- This only sets the DataContext for the previewer in an IDE,
+				to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+		<vm:MainViewModel />
+	</Design.DataContext>
+
+	<UserControl.Resources>
+		<conv:IntToStringConverter x:Key="IntToStringConverter"/>
+	</UserControl.Resources>
 
 	<StackPanel Margin="20" Spacing="10">
 		<TextBlock Text="This application connects to a serial port and sends data to a specified URL pattern." TextWrapping="Wrap" />
@@ -26,7 +31,11 @@
 			<Border BorderBrush="Gray" BorderThickness="1" Padding="10">
 				<Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
 					<TextBlock Grid.Row="0" Grid.Column="0" Text="Baud Rate:" Margin="0,0,10,0" />
-					<NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding BaudRate}" Minimum="300" Maximum="921600" Increment="100" IsEnabled="{Binding !IsConnected}" />
+					<ComboBox Grid.Row="0" Grid.Column="1"
+						ItemsSource="{Binding BaudRatePresets}"
+						Text="{Binding BaudRate, Mode=TwoWay, Converter={StaticResource IntToStringConverter}}"
+						IsEditable="True"
+						IsEnabled="{Binding !IsConnected}" />
 
 					<TextBlock Grid.Row="1" Grid.Column="0" Text="Data Bits:" Margin="0,0,10,0" />
 					<NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding DataBits}" Minimum="5" Maximum="8" Increment="1" IsEnabled="{Binding !IsConnected}" />

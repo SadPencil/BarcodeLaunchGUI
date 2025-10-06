@@ -39,6 +39,8 @@ public partial class MainViewModel : ViewModelBase {
     [ObservableProperty]
     private bool _isConnected;
 
+    public ObservableCollection<int> BaudRatePresets { get; } = [110, 300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 38400, 56000, 57600, 115200, 128000, 230400, 256000, 460800, 921600];
+
     public MainViewModel() : this(new SerialPortService(), WeakReferenceMessenger.Default, new DefaultSettings()) {
     }
 
