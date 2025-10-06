@@ -45,8 +45,6 @@ public partial class MainView : UserControl {
 
     public void AddLog(string message) => Dispatcher.UIThread.Post(() => {
         this._logMessages.Add($"[{DateTime.Now:HH:mm:ss}] {message}");
-        // Optionally scroll to last item
-        this.LogListBox.ScrollIntoView(this._logMessages.Count - 1);
     });
 
     private async Task GeneralTryCatchGUI(Func<Task> action) {
