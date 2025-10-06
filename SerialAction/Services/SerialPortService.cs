@@ -27,5 +27,5 @@ public class SerialPortService : ISerialPortService {
     public void Dispose() => this.Close();
     public IEnumerable<string> GetPortNames() => SerialPort.GetPortNames();
 
-    public event EventHandler<string> DataReceived;
+    public event EventHandler<string>? DataReceived;
 }
