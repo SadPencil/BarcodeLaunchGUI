@@ -13,7 +13,7 @@ namespace BarcodeLaunch.ViewModels;
 public partial class MainViewModel : ViewModelBase {
     private readonly ISerialPortService _serialPortService;
 
-    public string Version { get; } = GitVersionInformation.AssemblySemVer;
+    public string Version { get; } = GitVersionInformation.FullSemVer;
 
     [ObservableProperty]
     private string _urlPattern;
