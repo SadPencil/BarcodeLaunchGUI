@@ -102,6 +102,14 @@ public partial class MainViewModel : ViewModelBase {
 
     private bool CanDisconnect() => this.IsConnected;
 
+    partial void OnSelectedPortChanged(string? value) {
+        // A workaround to refresh the command states. 
+        // Ideally, I think the MVVM toolkit should handle this automatically.
+        ConnectCommand.NotifyCanExecuteChanged();
+        DisconnectCommand.NotifyCanExecuteChanged();
+        RefreshPortsCommand.NotifyCanExecuteChanged();
+    }
+
     partial void OnIsConnectedChanged(bool value) {
         // A workaround to refresh the command states. 
         // Ideally, I think the MVVM toolkit should handle this automatically.
