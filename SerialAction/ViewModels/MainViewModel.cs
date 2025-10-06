@@ -11,7 +11,6 @@ namespace SerialAction.ViewModels;
 
 public partial class MainViewModel : ViewModelBase {
     private readonly ISerialPortService _serialPortService;
-    private readonly IMessenger _messenger;
 
     [ObservableProperty]
     private string _urlPattern;
@@ -41,12 +40,11 @@ public partial class MainViewModel : ViewModelBase {
 
     public ObservableCollection<int> BaudRatePresets { get; } = [110, 300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 38400, 56000, 57600, 115200, 128000, 230400, 256000, 460800, 921600];
 
-    public MainViewModel() : this(new SerialPortService(), WeakReferenceMessenger.Default, new DefaultSettings()) {
+    public MainViewModel() : this(new SerialPortService(), new DefaultSettings()) {
     }
 
-    public MainViewModel(ISerialPortService serialPortService, IMessenger messenger, DefaultSettings settings) {
+    public MainViewModel(ISerialPortService serialPortService, DefaultSettings settings) {
         this._serialPortService = serialPortService;
-        this._messenger = messenger;
 
         // Initialize properties with default settings
         this.UrlPattern = settings.UrlPattern;
@@ -102,6 +100,8 @@ public partial class MainViewModel : ViewModelBase {
 
         this._serialPortService.Open(this.SelectedPort, this.BaudRate, this.Parity, this.DataBits, this.StopBits, this.Handshake);
         this.IsConnected = true;
+
+        _ = WeakReferenceMessenger.Default.Send(new SerialConnectedMessage() { PortName = this.SelectedPort, BaudRate = this.BaudRate });
     });
 
     private bool CanConnect() => !this.IsConnected && !string.IsNullOrEmpty(this.SelectedPort);
@@ -110,6 +110,7 @@ public partial class MainViewModel : ViewModelBase {
     private void Disconnect() => this.GeneralTryCatchGUI(() => {
         this._serialPortService.Close();
         this.IsConnected = false;
+        _ = WeakReferenceMessenger.Default.Send(new SerialDisconnectedMessage() { PortName = this.SelectedPort });
     });
 
     private bool CanDisconnect() => this.IsConnected;
@@ -135,7 +136,7 @@ public partial class MainViewModel : ViewModelBase {
     private void OnDataReceived(object? sender, string data) => this.GeneralTryCatchGUI(() => {
         if (!string.IsNullOrEmpty(data)) {
             string url = string.Format(this.UrlPattern, data);
-            _ = this._messenger.Send(new UrlMessage() { Url = url });
+            _ = WeakReferenceMessenger.Default.Send(new UrlMessage() { Url = url });
         }
     });
 
@@ -145,7 +146,7 @@ public partial class MainViewModel : ViewModelBase {
         }
         catch (Exception ex) {
             Debugger.Break();
-            _ = this._messenger.Send(new ErrorMessage() { Exception = ex });
+            _ = WeakReferenceMessenger.Default.Send(new ErrorMessage() { Exception = ex });
         }
     }
 
@@ -155,7 +156,7 @@ public partial class MainViewModel : ViewModelBase {
         }
         catch (Exception ex) {
             Debugger.Break();
-            _ = this._messenger.Send(new ErrorMessage() { Exception = ex });
+            _ = WeakReferenceMessenger.Default.Send(new ErrorMessage() { Exception = ex });
         }
     }
 }
