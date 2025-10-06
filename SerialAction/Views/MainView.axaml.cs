@@ -1,4 +1,6 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Messaging;
 using MsBox.Avalonia;
@@ -6,6 +8,7 @@ using SerialAction.Models;
 using SerialAction.ViewModels;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace SerialAction.Views;
 
@@ -14,6 +17,9 @@ public partial class MainView : UserControl {
 
     public MainView() {
         this.InitializeComponent();
+
+        // This button does not belong to the ViewModel
+        this.SwitchLanguageButton.Click += this.SwitchLanguageButton_Click;
 
         MainViewModel viewModel = new();
         this.DataContext = viewModel;
@@ -88,5 +94,31 @@ public partial class MainView : UserControl {
                 ).ShowAsPopupAsync(this);
             });
         }
+    }
+
+    private void SwitchLanguageButton_Click(object? sender, RoutedEventArgs e) {
+        // TODO: support more than two languages
+        if ((this.DataContext as MainViewModel)!.IsConnected) {
+            throw new Exception("Cannot switch language while connected. 无法在连接时切换语言。");
+        }
+
+        bool isChinese = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.InvariantCultureIgnoreCase);
+        if (isChinese) {
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
+        }
+        else {
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo("zh-Hans");
+        }
+
+        // Find the parent window and replace its content
+        if (this.VisualRoot is Window window) {
+            Debug.Assert(Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime, "Expected a classic desktop lifetime.");
+            window.Content = new MainView();
+        }
+        else if (Avalonia.Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime singleViewLifetime) {
+            singleViewLifetime.MainView = new MainView();
+        }
+
+        WeakReferenceMessenger.Default.UnregisterAll(this);
     }
 }

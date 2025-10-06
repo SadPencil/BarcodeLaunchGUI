@@ -166,6 +166,9 @@
 			<Button Content="{x:Static l10n:TextResources.Xaml_Btn_RefreshPorts}"
 				Command="{Binding RefreshPortsCommand}"
 				IsEnabled="{Binding !IsConnected}" />
+
+			<Button x:Name="SwitchLanguageButton" Content="Switch language / 切换语言"
+				IsEnabled="{Binding !IsConnected}" />
 		</StackPanel>
 
 		<!-- Xaml_Lbl_LogMessages: Log Messages: -->
