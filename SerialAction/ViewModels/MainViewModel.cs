@@ -13,6 +13,8 @@ namespace SerialAction.ViewModels;
 public partial class MainViewModel : ViewModelBase {
     private readonly ISerialPortService _serialPortService;
 
+    public string Version { get; } = GitVersionInformation.AssemblySemVer;
+
     [ObservableProperty]
     private string _urlPattern;
 
