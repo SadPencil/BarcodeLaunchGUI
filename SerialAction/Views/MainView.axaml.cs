@@ -24,6 +24,12 @@ public partial class MainView : UserControl {
 
         // Register message handler for opening URLs
         WeakReferenceMessenger.Default.Register<UrlMessage>(this, async (recipient, message) => await this.GeneralTryCatchGUI(() => {
+            // Validate URL
+            if (!Uri.IsWellFormedUriString(message.Url, UriKind.Absolute)) {
+                this.AddLog($"Invalid URL: {message.Url}");
+                return Task.CompletedTask;
+            }
+
             this.AddLog($"Opening URL: {message.Url}");
             _ = Process.Start(new ProcessStartInfo(message.Url) { UseShellExecute = true });
             return Task.CompletedTask;
