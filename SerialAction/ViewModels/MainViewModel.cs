@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using SerialAction.Models;
 using SerialAction.Services;
+using SerialAction.Settings;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO.Ports;
